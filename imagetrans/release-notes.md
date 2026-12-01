@@ -9,6 +9,12 @@ layout: page
 }
 </style>
 
+## v7.6.0 (2026/12/01)
+
+* Add menu items to copy and paste text areas
+* Improve the character replacing rules for vertical text engine
+* Fix the fixed cursor size for mask editor and text remover
+
 ## v7.5.0 (2026/11/20)
 
 * Add support for PDF compression with MRC
