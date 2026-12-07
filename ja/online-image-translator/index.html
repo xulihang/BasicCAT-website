@@ -950,6 +950,15 @@
           </label>
         </div>
         <div class="form-row">
+          <label>
+            <span data-i18n="settings_layout_method">Layout Analysis Method</span>
+            <select id="setting-layoutAnalysisMethod">
+              <option value="heuristic" data-i18n="settings_layout_method_heuristic">Group by proximity (no model)</option>
+              <option value="ppdoclayout" data-i18n="settings_layout_method_ppdoclayout">PP-DocLayoutV3 (more accurate)</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
           <label class="checkbox-label">
             <input type="checkbox" id="setting-useYOLODetection" />
             <span data-i18n="settings_use_yolo">YOLO でテキストを検出する</span>
@@ -1160,6 +1169,7 @@
 <script src="/online-image-translator/js/fittext.js"></script>
 <script src="/online-image-translator/js/tts.js"></script>
 <script src="/online-image-translator/js/panelmerger.js"></script>
+<script src="/online-image-translator/js/doclayout.js"></script>
 <script src="/online-image-translator/js/ocr.js"></script>
 <script src="/online-image-translator/lib/html-to-image/html-to-image.js"></script>
 <script src="/online-image-translator/js/render.js"></script>

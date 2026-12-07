@@ -266,6 +266,20 @@ const OCR = (function() {
     return 'webgpu';
   }
 
+  // Runtime info for workers (e.g. the layout analysis worker), so they load
+  // the same ONNX Runtime version and WASM files as this page.
+  function getOrtInfo() {
+    const backend = resolveBackend();
+    const version = backend === 'webgpu' ? ORT_VERSION_WEBGPU : ORT_VERSION_WASM;
+    const wasmPaths = (window.ort && window.ort.env && window.ort.env.wasm && window.ort.env.wasm.wasmPaths) ||
+      ortUrl(version, '');
+    return {
+      backend: backend,
+      scripts: [ortUrl(version, 'ort.min.js'), ortFallbackUrl(version, 'ort.min.js')],
+      wasmPaths: wasmPaths
+    };
+  }
+
   // Apply user-configured extra PaddleOCR params (a JSON string from
   // Settings, e.g. det_db_thresh / detMean / erode_size) onto an init
   // options object. Invalid or empty config is ignored.
@@ -620,10 +634,45 @@ const OCR = (function() {
   function mergeRecognizedItems(items, sourceLang, balloons) {
     const xSpacing = Settings.get('xSpacing');
     const ySpacing = Settings.get('ySpacing');
+    let merged;
     if (Settings.get('layoutAnalysis') && typeof PanelMerger !== 'undefined') {
-      return PanelMerger.merge(items, sourceLang, xSpacing, ySpacing, balloons);
+      merged = PanelMerger.merge(items, sourceLang, xSpacing, ySpacing, balloons);
+    } else {
+      merged = mergeTextBoxes(items, sourceLang, xSpacing, ySpacing);
     }
-    return mergeTextBoxes(items, sourceLang, xSpacing, ySpacing);
+    // PP-DocLayout also predicts a reading order for the detected regions;
+    // keep it instead of the purely geometric block order.
+    if (merged.length > 1 && balloons && balloons.length > 0
+        && Settings.get('layoutAnalysisMethod') === 'ppdoclayout'
+        && typeof DocLayout !== 'undefined' && DocLayout.orderBlocks) {
+      merged = DocLayout.orderBlocks(merged, balloons);
+    }
+    // Log the blocks in the order they will be rendered, to check the reading
+    // order of the merge.
+    console.log('[Merge] ' + merged.length + ' blocks, panels: ' +
+      ((balloons && balloons.length) || 0));
+    merged.forEach(function(block, index) {
+      const b = block.box;
+      const left = Math.round(Math.min(b[0][0], b[3][0]));
+      const top = Math.round(Math.min(b[0][1], b[1][1]));
+      console.log('  ' + (index + 1) + '. (' + left + ', ' + top + ') ' + (block.text || ''));
+    });
+    return merged;
+  }
+
+  // Run PP-DocLayoutV3 layout analysis when it is the selected method,
+  // returning the detected text regions as panels for PanelMerger. Detection
+  // failure is not fatal: an empty list falls back to clustering by proximity.
+  async function detectLayoutPanels(imageDataURL, onProgress) {
+    if (!Settings.get('layoutAnalysis')) return [];
+    if (Settings.get('layoutAnalysisMethod') !== 'ppdoclayout') return [];
+    if (typeof DocLayout === 'undefined') return [];
+    try {
+      return await DocLayout.detectPanels(imageDataURL, onProgress);
+    } catch (e) {
+      console.warn('Layout analysis failed:', e);
+      return [];
+    }
   }
 
   // ==================== YOLO Detection (from page-ocr.js) ====================
@@ -800,7 +849,7 @@ const OCR = (function() {
 
   // ==================== Main OCR Functions ====================
 
-  async function doPaddleOCR(imageDataURL, sourceLang) {
+  async function doPaddleOCR(imageDataURL, sourceLang, onProgress) {
     const Paddle = window['esearch-ocr'];
     const img = new Image();
     img.src = imageDataURL;
@@ -826,7 +875,10 @@ const OCR = (function() {
       });
     });
     console.log(srcItems);
-    const mergedGroups = mergeRecognizedItems(srcItems, sourceLang);
+    // Layout analysis groups the lines by the detected text regions, so
+    // neighbouring paragraphs are not merged together.
+    const panels = await detectLayoutPanels(imageDataURL, onProgress);
+    const mergedGroups = mergeRecognizedItems(srcItems, sourceLang, panels);
 
     const boxes = [];
     mergedGroups.forEach(function(group) {
@@ -840,7 +892,7 @@ const OCR = (function() {
     return boxes;
   }
 
-  async function doPaddleOCRYolo(imageDataURL, sourceLang, yoloUrl) {
+  async function doPaddleOCRYolo(imageDataURL, sourceLang, yoloUrl, onProgress) {
     const Paddle = window['esearch-ocr'];
     await ensureYOLOModel(yoloUrl);
 
@@ -892,7 +944,12 @@ const OCR = (function() {
       if (w < 10 || h < 10) continue;
       balloons.push({ left: b[0], top: b[1], width: w, height: h });
     }
-    const mergedGroups = mergeRecognizedItems(srcItems, sourceLang, balloons);
+    // Without YOLO balloons, the selected layout analyzer supplies the
+    // panels the lines are grouped by.
+    const panels = balloons.length > 0
+      ? balloons
+      : await detectLayoutPanels(imageDataURL, onProgress);
+    const mergedGroups = mergeRecognizedItems(srcItems, sourceLang, panels);
 
     const boxes = [];
     mergedGroups.forEach(function(group) {
@@ -951,9 +1008,9 @@ const OCR = (function() {
       const scale = result.scale || 1;
       let boxes;
       if (useYOLO) {
-        boxes = await doPaddleOCRYolo(result.dataURL, sourceLang, yoloUrl);
+        boxes = await doPaddleOCRYolo(result.dataURL, sourceLang, yoloUrl, onProgress);
       } else {
-        boxes = await doPaddleOCR(result.dataURL, sourceLang);
+        boxes = await doPaddleOCR(result.dataURL, sourceLang, onProgress);
       }
       if (scale !== 1) {
         boxes.forEach(function(box) {
@@ -983,7 +1040,9 @@ const OCR = (function() {
         promises.push(
           downscaleDataURL(partDataURL, 1500).then(function(result) {
             const scale = result.scale || 1;
-            return (useYOLO ? doPaddleOCRYolo(result.dataURL, sourceLang, yoloUrl) : doPaddleOCR(result.dataURL, sourceLang))
+            return (useYOLO
+                ? doPaddleOCRYolo(result.dataURL, sourceLang, yoloUrl, onProgress)
+                : doPaddleOCR(result.dataURL, sourceLang, onProgress))
               .then(function(boxes) {
                 for (let j = 0; j < boxes.length; j++) {
                   // Scale back from downscaled space to original part space
@@ -1015,6 +1074,9 @@ const OCR = (function() {
     initPaddle: initPaddle,
     paddleOCR: paddleOCR,
     loadDependencies: loadDependencies,
+    loadModelBuffer: loadModelBuffer,
+    getBackend: resolveBackend,
+    getOrtInfo: getOrtInfo,
     isDepsLoaded: function() { return depsLoaded; },
     isPaddleReady: function() { return paddleReady; },
     getPaddleLang: function() { return paddleCurrentLang; }

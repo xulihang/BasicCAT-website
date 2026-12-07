@@ -1342,7 +1342,7 @@
       'sourceLang', 'targetLang', 'translationMode', 'defaultPresetTranslation',
       'useOpenAI', 'openaiURL', 'openaiKey', 'openaiModel', 'openaiPrompt', 'openaiExtraParams',
       'ocrMethod', 'ocrBackend', 'useYOLODetection', 'useYOLOForJapanese', 'paddleDetModel',
-      'paddleExtraParams', 'layoutAnalysis',
+      'paddleExtraParams', 'layoutAnalysis', 'layoutAnalysisMethod',
       'xSpacing', 'ySpacing', 'renderTextCSS', 'renderTextInFrontend',
       'uiLanguage'
     ];
@@ -1378,7 +1378,7 @@
       'sourceLang', 'targetLang', 'translationMode', 'defaultPresetTranslation',
       'useOpenAI', 'openaiURL', 'openaiKey', 'openaiModel', 'openaiPrompt', 'openaiExtraParams',
       'ocrMethod', 'ocrBackend', 'useYOLODetection', 'useYOLOForJapanese', 'paddleDetModel',
-      'paddleExtraParams', 'layoutAnalysis',
+      'paddleExtraParams', 'layoutAnalysis', 'layoutAnalysisMethod',
       'xSpacing', 'ySpacing', 'renderTextCSS', 'renderTextInFrontend',
       'uiLanguage'
     ];
