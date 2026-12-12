@@ -9,6 +9,13 @@ layout: page
 }
 </style>
 
+## v7.7.0 (2026/12/12)
+
+* New PDF text order correction feature
+* New PDF garbled text correction feature
+* Fix the issue that the areas outside panels are merged executing merging areas within panels
+* Fix the issue of extra new lines in text when importing PDF
+
 ## v7.6.0 (2026/12/01)
 
 * Add menu items to copy and paste text areas
