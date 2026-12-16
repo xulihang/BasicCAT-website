@@ -14,8 +14,9 @@ layout: page
 * New PDF text order correction feature
 * New PDF garbled text correction feature
 * New project setting: use balloon mask to check if the image is complex
+* New project setting: use balloon mask for text merging
 * New PDF export compression option: JBig2
-* Improve CG template
+* Improve templates
 * Fix the extraction of JP2000 and JBig2 from PDF
 * Fix the issue that the areas outside panels are merged executing merging areas within panels
 * Fix the issue of extra new lines in text when importing PDF
