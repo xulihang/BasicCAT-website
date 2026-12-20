@@ -9,6 +9,22 @@ layout: page
 }
 </style>
 
+## v7.8.0 (2026/12/20)
+
+* New local LLM feature: call local LLMs directly with llama.cpp for translation, e.g. hy-mt, plamo-3-translate
+* Add panels with custom models: support panels specified by class id
+* Add RapidOCR model dedicated to manga
+* Support auto-downloading model files when opening templates
+* Include custom detection models for manga text and panels by default
+* New custom workflow items: recognize onomatopoeia areas, remove areas without target text for all pictures, and fit target boxes according to the balloon mask
+* Default to Baidu for translation when the specified machine translation engine does not exist
+* Remove areas outside balloon mask: if there is no balloon, remove all areas
+* Improve templates
+* Add notes on text localization to project settings
+* Fix the issue that download file dialogs stop batch tasks
+* Fix the issue that downloaded files may not be cleaned up when download is cancelled
+
+
 ## v7.7.0 (2026/12/12)
 
 * New PDF text order correction feature
