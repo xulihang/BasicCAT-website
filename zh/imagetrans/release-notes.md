@@ -12,7 +12,7 @@ lang: zh
 
 ## v7.8.0 (2026/12/20)
 
-* 新增本地大模型功能，支持用llamacpp直接调用本地大模型进行翻译，例如hy-mt、plamo-3-translate
+* 新增本地大模型功能，支持用llamacpp直接调用本地大模型进行翻译和OCR，例如hy-mt、plamo-3-translate、paddleocr-vl
 * 自定义模型添加分镜的功能，支持使用通过class id指定的分镜
 * 增加漫画专用RapidOCR模型
 * 打开模板时支持自动下载模型文件
