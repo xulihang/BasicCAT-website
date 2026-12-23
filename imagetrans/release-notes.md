@@ -12,6 +12,7 @@ layout: page
 ## v7.8.0 (2026/12/20)
 
 * New local LLM feature: call local LLMs directly with llama.cpp for translation, e.g. hy-mt, plamo-3-translate, paddleocr-vl
+* New font style matching with reference images feature
 * Add panels with custom models: support panels specified by class id
 * Add RapidOCR model dedicated to manga
 * Support auto-downloading model files when opening templates
