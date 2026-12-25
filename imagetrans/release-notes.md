@@ -13,6 +13,7 @@ layout: page
 
 * New local LLM feature: call local LLMs directly with llama.cpp for translation, e.g. hy-mt, plamo-3-translate, paddleocr-vl
 * New font style matching with reference images feature
+* Text remover can now use brush to use image inpaint to remove text based on the current image
 * Add panels with custom models: support panels specified by class id
 * Add RapidOCR model dedicated to manga
 * Support auto-downloading model files when opening templates
