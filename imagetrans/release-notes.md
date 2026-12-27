@@ -9,6 +9,13 @@ layout: page
 }
 </style>
 
+## v7.8.1 (2026/12/27)
+
+* New text color detection method: YuzuFontDetector
+* New custom workflow item: remove onomatopoeia areas
+* Remove areas outside balloon mask supports rotated areas
+* Do not merge areas with different font styles when merging areas
+
 ## v7.8.0 (2026/12/20)
 
 * New local LLM feature: call local LLMs directly with llama.cpp for translation, e.g. hy-mt, plamo-3-translate, paddleocr-vl
