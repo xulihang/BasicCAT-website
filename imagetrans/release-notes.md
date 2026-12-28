@@ -13,7 +13,7 @@ layout: page
 
 * New text color detection method: YuzuFontDetector
 * New custom workflow item: remove onomatopoeia areas
-* Remove areas outside balloon mask supports rotated areas
+* Remove mask outside areas supports rotated areas
 * Do not merge areas with different font styles when merging areas
 
 ## v7.8.0 (2026/12/20)
